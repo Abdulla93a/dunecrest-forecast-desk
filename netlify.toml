@@ -8,6 +8,9 @@
   # The key is meant to appear in the published page (the group's $0-limit key), so Netlify's
   # secret scanner should not stop the build for it.
   SECRETS_SCAN_OMIT_KEYS = "OPENROUTER_KEY,SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES"
+  # firebase-config.js only holds Firebase's public web config (its "apiKey" is a public project
+  # identifier, not a secret), so the scanner skips that one file.
+  SECRETS_SCAN_OMIT_PATHS = "public/firebase-config.js"
 
 [[headers]]
   for = "/*"
