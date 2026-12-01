@@ -698,7 +698,7 @@ html[data-theme="dark"] .cm.ai p.warn b{color:var(--gate)}
       <h2 id="signin-h">Sign in to the Forecast Desk</h2>
       <p class="muted small">Group 2 · C2-A planning team</p>
       <form id="loginForm" autocomplete="on" novalidate>
-        <label class="small" for="lgUser">First name</label>
+        <label class="small" for="lgUser">Username</label>
         <input id="lgUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. Khaled" required>
         <label class="small" for="lgPass">Password</label>
         <input id="lgPass" type="password" autocomplete="current-password" required>
@@ -789,7 +789,7 @@ html[data-theme="dark"] .cm.ai p.warn b{color:var(--gate)}
     <button type="button" class="btn sec" id="setPw" style="width:100%">Change password</button>
     <form id="pwForm" hidden style="display:grid;gap:8px">
       <input id="pwOld" type="password" autocomplete="current-password" placeholder="Current password" aria-label="Current password">
-      <input id="pwNew" type="password" autocomplete="new-password" placeholder="New password (at least 4 characters)" aria-label="New password">
+      <input id="pwNew" type="password" autocomplete="new-password" placeholder="New password (at least 6 characters)" aria-label="New password">
       <input id="pwNew2" type="password" autocomplete="new-password" placeholder="New password again" aria-label="New password again">
       <button type="submit" class="btn" id="pwSave">Save new password</button>
       <p class="msg" id="pwMsg" role="status"></p>
@@ -1908,7 +1908,7 @@ function leaveApp(){audit("Signed out","");sess.set(null);try{window.dcAuth&&win
 document.getElementById("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const u=document.getElementById("lgUser").value.trim(), pw=document.getElementById("lgPass").value;
-  if(!u||!pw){setMsg("lgMsg","bad","Enter your first name and password.");return;}
+  if(!u||!pw){setMsg("lgMsg","bad","Enter your username and password.");return;}
   if(!(window.dcAuth&&window.dcAuth.signIn)){setMsg("lgMsg","bad","Sign-in is still loading. Try again in a moment.");return;}
   const btn=document.getElementById("lgBtn");btn.disabled=true;setMsg("lgMsg","","Signing in…");
   await window.dcAuth.signIn(u,pw);btn.disabled=false;document.getElementById("lgPass").value="";
@@ -1918,7 +1918,7 @@ document.getElementById("setPw").onclick=()=>{const f=document.getElementById("p
 document.getElementById("pwForm").addEventListener("submit",async e=>{e.preventDefault();
   const o=document.getElementById("pwOld").value,n=document.getElementById("pwNew").value,n2=document.getElementById("pwNew2").value;
   if(!o||!n){setMsg("pwMsg","bad","Fill in all three boxes.");return;}
-  if(n.length<4){setMsg("pwMsg","bad","The new password needs at least 4 characters.");return;}
+  if(n.length<6){setMsg("pwMsg","bad","The new password needs at least 6 characters.");return;}
   if(n!==n2){setMsg("pwMsg","bad","The two new passwords are different.");return;}
   if(!(window.dcAuth&&window.dcAuth.changePassword)){setMsg("pwMsg","bad","Sign-in service not ready. Try again.");return;}
   const b=document.getElementById("pwSave");b.disabled=true;const r=await window.dcAuth.changePassword(o,n);b.disabled=false;

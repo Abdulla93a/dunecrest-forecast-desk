@@ -17,13 +17,13 @@ Rules applied: `RULES/PLANNING_RULES_PR-C2.md` (P1–P12) from the issued pack. 
 
 ## Sign-in
 
-* Users sign in with their **first name** and a password (Firebase Authentication, project `dunecrest-forecast-desk`).
-* Accounts: one per student and one for the tutor, added by the group admin in
-  Firebase console > Authentication > Users > Add user, as `<firstname>@dunecrest-forecast-desk.firebaseapp.com`.
+* Users sign in with a **username** (first name) and a password (Firebase Authentication, project `dunecrest-forecast-desk`).
+* Accounts: `abdulaziz`, `abdulla`, `husain`, `mahmood`, `khaled`, `tutor`, added by the group admin in
+  Firebase console > Authentication > Users > Add user. Firebase stores each account under an internal
+  address `<username>@dunecrest-forecast-desk.firebaseapp.com`; users never see or type it.
   Self sign-up is switched off.
-* Firebase requires 6+ character passwords, so the page adds the prefix `dc!` before sending:
-  a typed password `1903` is created in Firebase as `dc!1903`.
-* Users change their own password in the app (user menu > Change password). Forgotten passwords are reset by the admin.
+* Passwords: at least 6 characters (Firebase rule). Users change their own password in the app
+  (user menu > Change password). Forgotten passwords are reset by the admin in the Firebase console.
 * No usernames or passwords are stored in this repository or in the page.
 * **Limitation:** this is a static site, so the sign-in hides the app in the browser but the page's
   data is still downloadable by someone who reads the source. That is acceptable for fictional

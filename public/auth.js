@@ -1,11 +1,11 @@
 // Sign-in and shared change log for the Dunecrest Forecast Desk (Firebase).
 //
-// * Users sign in with their FIRST NAME and a password. Accounts (one per student + tutor) are
+// * Users sign in with a USERNAME (their first name) and a password. Accounts (one per student + tutor) are
 //   created by the group admin in the Firebase console; self sign-up is switched off.
 // * No usernames or passwords are stored in this site.
-// * Firebase needs an e-mail and a password of at least 6 characters, so the page turns
-//   "khaled" into "khaled@dunecrest-forecast-desk.firebaseapp.com" and puts PW_PREFIX in front of
-//   the typed password. Typed "1903" is stored by Firebase (hashed) as "dc!1903".
+// * Firebase stores every account under an e-mail address, so the page turns the username
+//   "khaled" into the internal address "khaled@dunecrest-forecast-desk.firebaseapp.com".
+//   Users never see or type it. Passwords must be at least 6 characters (Firebase rule).
 // * Every action recorded by the app's audit log is also saved to Firestore (collection "audit"),
 //   so the whole group sees one shared log. Entries can be added but never edited or deleted.
 // The page (index.html) defines window.dcOnAuth(user|null) and window.dcAuthMsg(text, kind).
@@ -20,7 +20,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 export const USER_DOMAIN = "dunecrest-forecast-desk.firebaseapp.com";
-const PW_PREFIX = "dc!";
+const PW_PREFIX = "";
 
 const say = (t, kind) => { if (window.dcAuthMsg) window.dcAuthMsg(t, kind); };
 const toEmail = (name) => {
@@ -33,7 +33,7 @@ const nameOf = (user) => String(user && user.email || "").split("@")[0];
 function explain(e) {
   const c = (e && e.code) || "";
   if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email", "auth/missing-password"].includes(c))
-    return "Name or password is not correct.";
+    return "Username or password is not correct.";
   if (c === "auth/too-many-requests") return "Too many tries. Wait a few minutes and try again.";
   if (c === "auth/user-disabled") return "This account is switched off. Ask the group admin.";
   if (c === "auth/network-request-failed") return "No connection to the sign-in service. Check the internet and try again.";
