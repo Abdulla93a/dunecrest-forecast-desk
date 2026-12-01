@@ -2240,15 +2240,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!helpEl.hidden){hel
       const s=sel.value,q=Q[+b.dataset.i];add(box,"me",`${esc(s)} · ${q[0]}`);add(box,"bot",q[1](E.per[s]));});}
   // AI
   let sample=null,hist=[];
-  /* Netlify build: AI goes through /api/ai-chat (Netlify function). The OpenRouter key lives
-     only in the Netlify environment variable OPENROUTER_API_KEY, never in this page. */
-  const orSample=async(msgs,opts)=>{let res,tok=null;
-    try{tok=window.dcAuth&&await window.dcAuth.getIdToken();}catch(e){}
-    if(!tok)throw {code:"not_granted"};
-    try{res=await fetch("/api/ai-chat",{method:"POST",headers:{"Authorization":"Bearer "+tok,"Content-Type":"application/json"},
-      body:JSON.stringify({messages:msgs})});}catch(e){throw {code:"network"};}
+  /* Netlify build: free AI via OpenRouter (openrouter/free, $0-limit key) */
+  const OR_KEY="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";
+  const orSample=async(msgs,opts)=>{let res;
+    try{res=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+OR_KEY,"Content-Type":"application/json","HTTP-Referer":location.origin,"X-Title":"Dunecrest Forecast Desk"},
+      body:JSON.stringify({model:"openrouter/free",messages:msgs,max_tokens:900,temperature:0.2})});}catch(e){throw {code:"network"};}
     if(res.status===429)throw {code:"rate_limited"};if(res.status===401||res.status===402||res.status===403)throw {code:"not_granted"};if(!res.ok)throw {code:"error"};
-    const j=await res.json();let t=(j&&j.text)||"";
+    const j=await res.json();let t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
     t=String(t).replace(/<think>[\s\S]*?<\/think>/g,"").trim();if(!t)throw {code:"error"};if(opts&&opts.onText)opts.onText({text:t});return {text:t};};
   const getSample=async()=>{if(sample)return sample;if(!(window.claude&&window.claude.use)){sample=orSample;return sample;}try{if(window.claude&&window.claude.use){sample=await window.claude.use("sample");}}catch(e){sample=null;}return sample;};
   getSample();
@@ -2268,7 +2266,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!helpEl.hidden){hel
     const msgs=[{role:"user",content:sys+"\n\nQuestion: "+hist[0].content}].concat(hist.slice(1));
     try{const r=await sample(msgs,{cache:false,modelTier:"quick",onText:({text})=>{out.innerHTML=md(text);box.scrollTop=box.scrollHeight;}});out.innerHTML=md(r.text);hist.push({role:"assistant",content:r.text});
       const tag=document.createElement("small");tag.className="aitag";tag.textContent="AI explanation";out.appendChild(tag);}
-    catch(err){hist.pop();out.textContent=err&&err.code==="rate_limited"?"The free AI is busy right now. Try again in a minute, or use the Help guide.":err&&err.code==="not_granted"?"The AI was refused: sign in again with your Polytechnic account, or use the Help guide.":"The AI could not answer. Try again, or use the Help guide.";}
+    catch(err){hist.pop();out.textContent=err&&err.code==="rate_limited"?"The free AI is busy right now. Try again in a minute, or use the Help guide.":err&&err.code==="not_granted"?"The AI key was refused. Use the Help guide.":"The AI could not answer. Try again, or use the Help guide.";}
     send.disabled=false;audit("Asked AI",q.slice(0,80));};
 })();
 

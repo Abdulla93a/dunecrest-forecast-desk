@@ -12,8 +12,7 @@ Rules applied: `RULES/PLANNING_RULES_PR-C2.md` (P1–P12) from the issued pack. 
 | `public/index.html` | The whole prototype (forecasts, lock, MAE, ROP, dashboard). Data from the pack is embedded. |
 | `public/auth.js` | Microsoft sign-in through Firebase Authentication. No usernames or passwords are stored here. |
 | `public/firebase-config.js` | Firebase **public** web config + allowed e-mail domains. |
-| `netlify/functions/ai-chat.mts` | Server-side AI chat. Checks the user's sign-in, then calls OpenRouter with a key kept only in Netlify. |
-| `netlify.toml` | Netlify settings (publish `public/`, functions folder). |
+| `netlify.toml` | Netlify settings (publish `public/`). |
 
 ## Sign-in
 
@@ -22,16 +21,10 @@ Rules applied: `RULES/PLANNING_RULES_PR-C2.md` (P1–P12) from the issued pack. 
 * **Limitation:** this is a static site, so the sign-in hides the app in the browser but the page's
   data is still downloadable by someone who reads the source. That is acceptable for fictional
   teaching data; a real system would serve data from a server only after checking the user.
-  The AI chat function *is* protected on the server (it rejects requests without a valid sign-in).
 
-## Netlify environment variables (set in Netlify, never in GitHub)
+## AI chat
 
-| Name | Value |
-|---|---|
-| `OPENROUTER_API_KEY` | OpenRouter key (scope: Functions) |
-| `FIREBASE_PROJECT_ID` | Firebase project ID |
-| `ALLOWED_EMAIL_DOMAINS` | optional, default `polytechnic.bh,student.polytechnic.bh` |
-| `OPENROUTER_MODEL` | optional, default `openrouter/free` |
+The AI chat calls OpenRouter (`openrouter/free`) from the browser with a $0-limit key that is visible in the page by the group's choice.
 
 ## SKU-F
 
@@ -46,5 +39,4 @@ SKU-A to SKU-E results are unchanged by this addition (checked against the previ
 
 ## Change log
 
-* 2026-12-01 — moved to GitHub; Microsoft/Firebase sign-in; OpenRouter key removed from the page and moved to a
-  Netlify function; SKU-F holdout rows added.
+* 2026-12-01 — moved to GitHub; Microsoft/Firebase sign-in; SKU-F holdout rows added.
