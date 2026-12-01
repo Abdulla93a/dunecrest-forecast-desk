@@ -10,14 +10,17 @@ Rules applied: `RULES/PLANNING_RULES_PR-C2.md` (P1–P12) from the issued pack. 
 | Path | What it is |
 |---|---|
 | `public/index.html` | The whole prototype (forecasts, lock, MAE, ROP, dashboard). Data from the pack is embedded. |
-| `public/auth.js` | Microsoft sign-in through Firebase Authentication. No usernames or passwords are stored here. |
-| `public/firebase-config.js` | Firebase **public** web config + allowed e-mail domains. |
+| `public/auth.js` | Email + password sign-in through Firebase Authentication. No usernames or passwords are stored here. |
+| `public/firebase-config.js` | Firebase **public** web config (not secret). |
 | `netlify.toml` | Netlify settings (publish `public/`). |
 
 ## Sign-in
 
-* Only `@polytechnic.bh` and `@student.polytechnic.bh` Microsoft accounts are allowed.
-* Passwords are handled by Microsoft; the site never sees or stores them.
+* Email + password through Firebase Authentication (project `dunecrest-forecast-desk`).
+* One account per student and one for the tutor, added by the group admin in
+  Firebase console > Authentication > Users > Add user. Self sign-up is switched off.
+* No usernames or passwords are stored in this repository or in the page.
+  Users can reset their own password with "Forgot password?".
 * **Limitation:** this is a static site, so the sign-in hides the app in the browser but the page's
   data is still downloadable by someone who reads the source. That is acceptable for fictional
   teaching data; a real system would serve data from a server only after checking the user.
@@ -39,4 +42,4 @@ SKU-A to SKU-E results are unchanged by this addition (checked against the previ
 
 ## Change log
 
-* 2026-12-01 — moved to GitHub; Microsoft/Firebase sign-in; SKU-F holdout rows added.
+* 2026-12-01 — moved to GitHub; Firebase email/password sign-in; SKU-F holdout rows added.

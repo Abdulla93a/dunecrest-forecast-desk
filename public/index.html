@@ -697,10 +697,16 @@ html[data-theme="dark"] .cm.ai p.warn b{color:var(--gate)}
     <aside class="signin" id="l-signin" aria-labelledby="signin-h">
       <h2 id="signin-h">Sign in to the Forecast Desk</h2>
       <p class="muted small">Group 2 · C2-A planning team</p>
-      <button type="button" class="btn lg" id="btnLogin" style="width:100%">Sign in with Microsoft</button>
-      <p class="muted small">Use your @polytechnic.bh or @student.polytechnic.bh account.</p>
+      <form id="loginForm" autocomplete="on" novalidate>
+        <label class="small" for="lgUser">Email</label>
+        <input id="lgUser" type="email" autocomplete="username" placeholder="name@student.polytechnic.bh" required>
+        <label class="small" for="lgPass">Password</label>
+        <input id="lgPass" type="password" autocomplete="current-password" required>
+        <button type="submit" class="btn lg" id="lgBtn" style="width:100%">Sign in</button>
+        <button type="button" class="linkbtn small" id="lgForgot" style="background:none;border:0;color:var(--accent);cursor:pointer;padding:0;justify-self:start">Forgot password?</button>
+      </form>
       <div id="picker" style="display:none"></div>
-      <form id="loginForm" style="display:none"><input id="lgUser"><input id="lgPass"><button type="submit" id="lgBtn"></button></form><p class="msg" id="lgMsg" role="alert"></p>
+      <p class="msg" id="lgMsg" role="alert"></p>
       <div class="sfoot"><span class="tag">What you will see</span><ul><li>Forecast board for every line we stock</li><li>Forecast lock and accuracy check</li><li>Reorder points with the full calculation</li><li>Scenarios and the planner's report</li></ul></div>
     </aside>
   </section>
@@ -1891,13 +1897,17 @@ function enterApp(key){
   render();show(location.hash.slice(1));window.scrollTo(0,0);
 }
 function leaveApp(){audit("Signed out","");sess.set(null);try{window.dcAuth&&window.dcAuth.signOut&&window.dcAuth.signOut();}catch(e){}setTimeout(()=>startHeroCanvas(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches),50);document.getElementById("appRoot").hidden=true;document.getElementById("landing").hidden=false;document.getElementById("lgPass").value="";setMsg("lgMsg","","");window.scrollTo(0,0);}
-document.getElementById("loginForm").addEventListener("submit",e=>{
+document.getElementById("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const u=document.getElementById("lgUser").value.trim().toLowerCase(), pw=document.getElementById("lgPass").value.trim();
-  if(!u||!pw){setMsg("lgMsg","bad","Enter your first name and your student ID.");return;}
-  if(USERS[u]&&sha256("dunecrest|"+u+"|"+pw)===USERS[u].h){sess.set(u);audit("Signed in","",USERS[u].n);setMsg("lgMsg","ok","Welcome, "+USERS[u].n+".");enterApp(u);}
-  else setMsg("lgMsg","bad","That name and ID do not match. Use your first name (for example Khaled) and your student ID.");
+  const u=document.getElementById("lgUser").value.trim(), pw=document.getElementById("lgPass").value;
+  if(!u||!pw){setMsg("lgMsg","bad","Enter your email and password.");return;}
+  if(!(window.dcAuth&&window.dcAuth.signIn)){setMsg("lgMsg","bad","Sign-in is still loading. Try again in a moment.");return;}
+  const btn=document.getElementById("lgBtn");btn.disabled=true;setMsg("lgMsg","","Signing in…");
+  await window.dcAuth.signIn(u,pw);btn.disabled=false;document.getElementById("lgPass").value="";
 });
+document.getElementById("lgForgot").onclick=async()=>{const u=document.getElementById("lgUser").value.trim();
+  if(!u){setMsg("lgMsg","bad","Type your email first, then press Forgot password.");return;}
+  if(window.dcAuth&&window.dcAuth.reset)await window.dcAuth.reset(u);};
 document.getElementById("btnSignOut").onclick=leaveApp;
 function renderLanding(){
   const e=engine();
@@ -2437,21 +2447,20 @@ function renderPicker(){const el=document.getElementById("picker");if(!el)return
   el.innerHTML=Object.keys(PROFILE).map(k=>{const p=PROFILE[k]||{};const first=(p.full||USERS[k].n).split(" ")[0];return `<button type="button" class="pk" data-k="${k}"><span class="av">${avHTML(k)}</span><b>${esc(first)}</b></button>`;}).join("");
   el.querySelectorAll(".pk").forEach(b=>b.onclick=()=>{const k=b.dataset.k;sess.set(k);audit("Signed in","",USERS[k].n);enterApp(k);});}
 renderPicker();
-/* Sign-in: Microsoft account via Firebase (auth.js). No usernames or passwords are kept in this page. */
-document.getElementById("btnLogin").onclick=()=>{if(window.dcAuth&&window.dcAuth.signIn)window.dcAuth.signIn();else setMsg("lgMsg","bad","Sign-in is still loading. Try again in a moment.");};
+/* Sign-in: Firebase email + password (auth.js). Accounts are created by the group admin in Firebase; none are kept in this page. */
 window.dcOnAuth=(u)=>{ // called by auth.js: u = {email,name} or null
   if(!u){if(!document.getElementById("appRoot").hidden){sess.set(null);document.getElementById("appRoot").hidden=true;document.getElementById("landing").hidden=false;}return;}
-  const first=String(u.name||"").trim().split(/\s+/)[0].toLowerCase();
+  const first=String(u.name||u.email.split("@")[0]).trim().split(/[\s._-]+/)[0].toLowerCase();
   let key=Object.keys(PROFILE).find(k=>k===first);
   if(!key){key="ms:"+u.email;USERS[key]={n:u.name||u.email,h:""};PROFILE[key]={full:u.name||u.email,id:u.email,photo:""};}
   else if(PROFILE[key]&&!PROFILE[key].id)PROFILE[key].id=u.email;
   if(sess.get()!==key)audit("Signed in",u.email,USERS[key].n);
   sess.set(key);setMsg("lgMsg","","");enterApp(key);
 };
-window.dcAuthMsg=(t)=>setMsg("lgMsg",t?"bad":"",t||"");
+window.dcAuthMsg=(t,kind)=>setMsg("lgMsg",t?(kind||"bad"):"",t||"");
 renderLanding();
 render();
-/* the app opens only after auth.js confirms a Polytechnic Microsoft sign-in */
+/* the app opens only after auth.js confirms a Firebase sign-in */
 /* The lock sheet was handed in and the tutor released W49–W52: apply both on open. The lock uses only W01–W48 (P5–P7). */
 if(!S.testMode){
   if(!S.lock){document.getElementById("btnLock").click();}
