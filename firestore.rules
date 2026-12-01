@@ -1,6 +1,7 @@
 rules_version = '2';
-// Shared change log for the Dunecrest Forecast Desk.
-// Signed-in users can read the log and add their own entries. Nobody can edit or delete entries.
+// Dunecrest Forecast Desk.
+// audit/*      shared change log: signed-in users read it and add their own entries; nobody edits or deletes.
+// shared/state group data (lock, W49-W52 rows, uploads, tests): signed-in users read and update it.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /audit/{entry} {
@@ -13,6 +14,14 @@ service cloud.firestore {
         && request.resource.data.detail is string && request.resource.data.detail.size() < 2000
         && request.resource.data.user is string && request.resource.data.user.size() < 120;
       allow update, delete: if false;
+    }
+    match /shared/state {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['updated', 'by', 'lock', 'holdout', 'holdoutSrc',
+             'upMaster', 'upDemand', 'testDemand', 'testMaster', 'synSeed'])
+        && request.resource.data.updated == request.time;
+      allow delete: if false;
     }
     match /{document=**} {
       allow read, write: if false;

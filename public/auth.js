@@ -8,6 +8,9 @@
 //   Users never see or type it. Passwords must be at least 6 characters (Firebase rule).
 // * Every action recorded by the app's audit log is also saved to Firestore (collection "audit"),
 //   so the whole group sees one shared log. Entries can be added but never edited or deleted.
+// * Group data (lock, W49-W52 rows, uploaded products, test rows) is kept in Firestore
+//   document shared/state, so every member and device sees the same data. The browser's own
+//   storage is only a local copy.
 // The page (index.html) defines window.dcOnAuth(user|null) and window.dcAuthMsg(text, kind).
 import { firebaseConfig } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -17,6 +20,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore, collection, addDoc, getDocs, query, orderBy, limit, serverTimestamp,
+  doc, getDoc, setDoc, deleteField,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 export const USER_DOMAIN = "dunecrest-forecast-desk.firebaseapp.com";
@@ -84,7 +88,47 @@ window.dcReadLog = async () => {
     .map((x) => ({ t: (x.t && x.t.toDate ? x.t.toDate().toISOString() : x.ct), u: x.user, a: x.action, d: x.detail }));
 };
 
-onAuthStateChanged(auth, (user) => {
+// ---- shared group data -------------------------------------------------------------
+const stateRef = doc(db, "shared", "state");
+const LS = (k) => "dunecrest-" + k;
+const localGet = (k) => { try { return localStorage.getItem(LS(k)); } catch (e) { return null; } };
+const localSet = (k, v) => { try { v == null ? localStorage.removeItem(LS(k)) : localStorage.setItem(LS(k), v); } catch (e) {} };
+const keys = () => window.dcSharedKeys || [];
+
+window.dcSaveShared = (k, v) => {
+  const user = auth.currentUser;
+  if (!user) return;
+  setDoc(stateRef, { [k]: v == null ? deleteField() : String(v), updated: serverTimestamp(), by: nameOf(user) }, { merge: true })
+    .catch((e) => console.warn("Shared data not saved:", e && e.code));
+};
+
+// Make this browser match the group copy. Returns true if the page is reloading.
+async function syncShared(user) {
+  let snap;
+  try { snap = await getDoc(stateRef); } catch (e) { console.warn("Shared data not loaded:", e && e.code); return false; }
+  if (!snap.exists()) {
+    // first member online: upload this browser's copy as the group copy
+    const data = { updated: serverTimestamp(), by: nameOf(user) };
+    keys().forEach((k) => { const v = localGet(k); if (v != null) data[k] = v; });
+    await setDoc(stateRef, data).catch(() => {});
+    return false;
+  }
+  const remote = snap.data();
+  let changed = false;
+  keys().forEach((k) => {
+    const r = remote[k] == null ? null : String(remote[k]);
+    if (r !== localGet(k)) { localSet(k, r); changed = true; }
+  });
+  if (changed) {
+    const n = Number(sessionStorage.getItem("dc-sync-reloads") || 0);
+    if (n < 2) { sessionStorage.setItem("dc-sync-reloads", String(n + 1)); location.reload(); return true; }
+  }
+  sessionStorage.removeItem("dc-sync-reloads");
+  return false;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (user && await syncShared(user)) return;
   if (!window.dcOnAuth) return;
   window.dcOnAuth(user ? { email: String(user.email || "").toLowerCase(), name: user.displayName || "" } : null);
 });

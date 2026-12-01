@@ -13,7 +13,7 @@ Rules applied: `RULES/PLANNING_RULES_PR-C2.md` (P1–P12) from the issued pack. 
 | `public/auth.js` | Sign-in, change password and shared change log (Firebase). No usernames or passwords are stored here. |
 | `public/firebase-config.js` | Firebase **public** web config (not secret). |
 | `netlify.toml` | Netlify settings (publish `public/`). |
-| `firestore.rules` | Security rules for the shared change log (published in the Firebase console). |
+| `firestore.rules` | Security rules for the shared change log and shared group data (published in the Firebase console). |
 
 ## Sign-in
 
@@ -28,6 +28,13 @@ Rules applied: `RULES/PLANNING_RULES_PR-C2.md` (P1–P12) from the issued pack. 
 * **Limitation:** this is a static site, so the sign-in hides the app in the browser but the page's
   data is still downloadable by someone who reads the source. That is acceptable for fictional
   teaching data; a real system would serve data from a server only after checking the user.
+
+## Where the data is kept
+
+* **Group data** — the lock, the W49–W52 rows, uploaded products and test rows — is saved in Firestore
+  (`shared/state`). Every signed-in member, on any browser or device, loads the same copy when they sign in.
+  The browser's own storage is only a local copy.
+* A browser copy of the released W49–W52 file saved before SKU-F was added is upgraded automatically.
 
 ## Change logs
 

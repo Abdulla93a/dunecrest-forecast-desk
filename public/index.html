@@ -1279,8 +1279,12 @@ const STEPS = [["dashboard","Overview","Forecast board, stock status and items t
 /* ---------- storage (one viewer, may fail) ---------- */
 const store = {
   get(k){try{return localStorage.getItem("dunecrest-"+k)}catch(e){return null}},
-  set(k,v){try{v===null?localStorage.removeItem("dunecrest-"+k):localStorage.setItem("dunecrest-"+k,v)}catch(e){}}
+  set(k,v){try{v===null?localStorage.removeItem("dunecrest-"+k):localStorage.setItem("dunecrest-"+k,v)}catch(e){}
+    /* group data is also saved to Firebase (auth.js) so every member and device sees the same state */
+    if(SHARED_KEYS.includes(k)&&window.dcSaveShared)window.dcSaveShared(k,v);}
 };
+const SHARED_KEYS=["lock","holdout","holdoutSrc","upMaster","upDemand","testDemand","testMaster","synSeed"];
+window.dcSharedKeys=SHARED_KEYS;
 
 /* ---------- CSV ---------- */
 function parseCSV(text){
@@ -1329,7 +1333,10 @@ const S = {
 };
 try{ const l=store.get("lock"); if(l) S.lock=JSON.parse(l); }catch(e){}
 S.holdoutSrc=store.get("holdoutSrc"); if(S.holdoutSrc==="SYNTHETIC")S.holdoutSrc="PROJECTED";
-const savedHold=store.get("holdout"); if(savedHold){ S.holdout=toObjects(savedHold,DCOLS).map(r=>({...r,source:S.holdoutSrc==="PROJECTED"?"PROJECTED":"HOLDOUT"})); }
+let savedHold=store.get("holdout");
+/* a copy saved before SKU-F was added is upgraded to the current released file */
+if(savedHold&&S.holdoutSrc==="TUTOR"&&savedHold.trim()===RELEASED.csv.split("\n").filter(l=>!/,SKU-F,/.test(l)).join("\n").trim()){savedHold=RELEASED.csv;store.set("holdout",RELEASED.csv);}
+if(savedHold){ S.holdout=toObjects(savedHold,DCOLS).map(r=>({...r,source:S.holdoutSrc==="PROJECTED"?"PROJECTED":"HOLDOUT"})); }
 S.synSeed=store.get("synSeed");
 try{const um=store.get("upMaster"),ud=store.get("upDemand");if(um)S.master=S.master.concat(JSON.parse(um));if(ud)S.demand=S.demand.concat(JSON.parse(ud));}catch(e){}
 const savedTD=store.get("testDemand"), savedTM=store.get("testMaster");
