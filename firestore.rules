@@ -1,0 +1,21 @@
+rules_version = '2';
+// Shared change log for the Dunecrest Forecast Desk.
+// Signed-in users can read the log and add their own entries. Nobody can edit or delete entries.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /audit/{entry} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['t', 'ct', 'uid', 'user', 'action', 'detail'])
+        && request.resource.data.t == request.time
+        && request.resource.data.action is string && request.resource.data.action.size() < 200
+        && request.resource.data.detail is string && request.resource.data.detail.size() < 2000
+        && request.resource.data.user is string && request.resource.data.user.size() < 120;
+      allow update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

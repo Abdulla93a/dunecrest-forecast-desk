@@ -698,12 +698,12 @@ html[data-theme="dark"] .cm.ai p.warn b{color:var(--gate)}
       <h2 id="signin-h">Sign in to the Forecast Desk</h2>
       <p class="muted small">Group 2 · C2-A planning team</p>
       <form id="loginForm" autocomplete="on" novalidate>
-        <label class="small" for="lgUser">Email</label>
-        <input id="lgUser" type="email" autocomplete="username" placeholder="name@student.polytechnic.bh" required>
+        <label class="small" for="lgUser">First name</label>
+        <input id="lgUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. Khaled" required>
         <label class="small" for="lgPass">Password</label>
         <input id="lgPass" type="password" autocomplete="current-password" required>
         <button type="submit" class="btn lg" id="lgBtn" style="width:100%">Sign in</button>
-        <button type="button" class="linkbtn small" id="lgForgot" style="background:none;border:0;color:var(--accent);cursor:pointer;padding:0;justify-self:start">Forgot password?</button>
+        <p class="muted small" style="margin:0">Forgot your password? Ask the group admin to reset it. You can change it after signing in.</p>
       </form>
       <div id="picker" style="display:none"></div>
       <p class="msg" id="lgMsg" role="alert"></p>
@@ -786,6 +786,14 @@ html[data-theme="dark"] .cm.ai p.warn b{color:var(--gate)}
       <button type="button" class="sbi" data-go="tests">Tests</button>
       <button type="button" class="sbi" id="setGlossary">Glossary</button>
     </div>
+    <button type="button" class="btn sec" id="setPw" style="width:100%">Change password</button>
+    <form id="pwForm" hidden style="display:grid;gap:8px">
+      <input id="pwOld" type="password" autocomplete="current-password" placeholder="Current password" aria-label="Current password">
+      <input id="pwNew" type="password" autocomplete="new-password" placeholder="New password (at least 4 characters)" aria-label="New password">
+      <input id="pwNew2" type="password" autocomplete="new-password" placeholder="New password again" aria-label="New password again">
+      <button type="submit" class="btn" id="pwSave">Save new password</button>
+      <p class="msg" id="pwMsg" role="status"></p>
+    </form>
     <button type="button" class="btn sec" id="setSignOut" style="width:100%">Sign out</button>
   </div>
 </header>
@@ -1900,15 +1908,22 @@ function leaveApp(){audit("Signed out","");sess.set(null);try{window.dcAuth&&win
 document.getElementById("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const u=document.getElementById("lgUser").value.trim(), pw=document.getElementById("lgPass").value;
-  if(!u||!pw){setMsg("lgMsg","bad","Enter your email and password.");return;}
+  if(!u||!pw){setMsg("lgMsg","bad","Enter your first name and password.");return;}
   if(!(window.dcAuth&&window.dcAuth.signIn)){setMsg("lgMsg","bad","Sign-in is still loading. Try again in a moment.");return;}
   const btn=document.getElementById("lgBtn");btn.disabled=true;setMsg("lgMsg","","Signing in…");
   await window.dcAuth.signIn(u,pw);btn.disabled=false;document.getElementById("lgPass").value="";
 });
-document.getElementById("lgForgot").onclick=async()=>{const u=document.getElementById("lgUser").value.trim();
-  if(!u){setMsg("lgMsg","bad","Type your email first, then press Forgot password.");return;}
-  if(window.dcAuth&&window.dcAuth.reset)await window.dcAuth.reset(u);};
 document.getElementById("btnSignOut").onclick=leaveApp;
+document.getElementById("setPw").onclick=()=>{const f=document.getElementById("pwForm");f.hidden=!f.hidden;setMsg("pwMsg","","");if(!f.hidden)document.getElementById("pwOld").focus();};
+document.getElementById("pwForm").addEventListener("submit",async e=>{e.preventDefault();
+  const o=document.getElementById("pwOld").value,n=document.getElementById("pwNew").value,n2=document.getElementById("pwNew2").value;
+  if(!o||!n){setMsg("pwMsg","bad","Fill in all three boxes.");return;}
+  if(n.length<4){setMsg("pwMsg","bad","The new password needs at least 4 characters.");return;}
+  if(n!==n2){setMsg("pwMsg","bad","The two new passwords are different.");return;}
+  if(!(window.dcAuth&&window.dcAuth.changePassword)){setMsg("pwMsg","bad","Sign-in service not ready. Try again.");return;}
+  const b=document.getElementById("pwSave");b.disabled=true;const r=await window.dcAuth.changePassword(o,n);b.disabled=false;
+  ["pwOld","pwNew","pwNew2"].forEach(id=>document.getElementById(id).value="");
+  if(r.ok){setMsg("pwMsg","ok","Password changed.");audit("Changed password","");}else setMsg("pwMsg","bad",r.msg);});
 function renderLanding(){
   const e=engine();
   const weeks=Math.max(...e.rows.filter(r=>r.source==="PACK").map(r=>r.w));
@@ -2014,10 +2029,13 @@ function resultsCSV(){
 function audit(action,detail,who){
   let log=[];try{log=JSON.parse(store.get("audit")||"[]")}catch(e){}
   const u=who||(typeof sess!=="undefined"&&sess.get()&&USERS[sess.get()]?USERS[sess.get()].n:"—");
-  log.push({t:new Date().toISOString(),u,a:action,d:detail||""});store.set("audit",JSON.stringify(log.slice(-500)));S._audit=log;
+  const ent={t:new Date().toISOString(),u,a:action,d:detail||""};
+  log.push(ent);store.set("audit",JSON.stringify(log.slice(-500)));S._audit=log;
+  /* shared log for the whole group (Firestore), written only when signed in */
+  if(window.dcLog&&window.dcLog(action,detail||"",u)&&S._shared)S._shared.push(ent);
   if(document.getElementById("tAudit"))renderAudit();
 }
-function auditRows(){let log=[];try{log=JSON.parse(store.get("audit")||"[]")}catch(e){log=S._audit||[]}return log;}
+function auditRows(){if(S._shared)return S._shared;let log=[];try{log=JSON.parse(store.get("audit")||"[]")}catch(e){log=S._audit||[]}return log;}
 function renderAudit(){
   const log=auditRows();
   document.getElementById("tAudit").innerHTML=`<thead><tr><th>Date and time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>`+(log.length?log.slice().reverse().map(e=>`<tr><td class="mono">${esc(new Date(e.t).toLocaleString())}</td><td>${esc(e.u)}</td><td><b>${esc(e.a)}</b></td><td class="small">${esc(e.d)}</td></tr>`).join(""):`<tr><td colspan="4">Nothing recorded yet.</td></tr>`)+"</tbody>";
@@ -2452,10 +2470,10 @@ window.dcOnAuth=(u)=>{ // called by auth.js: u = {email,name} or null
   if(!u){if(!document.getElementById("appRoot").hidden){sess.set(null);document.getElementById("appRoot").hidden=true;document.getElementById("landing").hidden=false;}return;}
   const first=String(u.name||u.email.split("@")[0]).trim().split(/[\s._-]+/)[0].toLowerCase();
   let key=Object.keys(PROFILE).find(k=>k===first);
-  if(!key){key="ms:"+u.email;USERS[key]={n:u.name||u.email,h:""};PROFILE[key]={full:u.name||u.email,id:u.email,photo:""};}
-  else if(PROFILE[key]&&!PROFILE[key].id)PROFILE[key].id=u.email;
-  if(sess.get()!==key)audit("Signed in",u.email,USERS[key].n);
-  sess.set(key);setMsg("lgMsg","","");enterApp(key);
+  if(!key){const nm=u.name||(first?first[0].toUpperCase()+first.slice(1):u.email);key="u:"+first;USERS[key]={n:nm,h:""};PROFILE[key]={full:nm,id:first,photo:""};}
+  
+  if(sess.get()!==key)audit("Signed in","",USERS[key].n);
+  sess.set(key);setMsg("lgMsg","","");enterApp(key);if(window.dcReadLog)window.dcReadLog().then(l=>{if(l){S._shared=l;if(document.getElementById("tAudit"))renderAudit();}}).catch(()=>{});
 };
 window.dcAuthMsg=(t,kind)=>setMsg("lgMsg",t?(kind||"bad"):"",t||"");
 renderLanding();

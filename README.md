@@ -10,20 +10,31 @@ Rules applied: `RULES/PLANNING_RULES_PR-C2.md` (P1–P12) from the issued pack. 
 | Path | What it is |
 |---|---|
 | `public/index.html` | The whole prototype (forecasts, lock, MAE, ROP, dashboard). Data from the pack is embedded. |
-| `public/auth.js` | Email + password sign-in through Firebase Authentication. No usernames or passwords are stored here. |
+| `public/auth.js` | Sign-in, change password and shared change log (Firebase). No usernames or passwords are stored here. |
 | `public/firebase-config.js` | Firebase **public** web config (not secret). |
 | `netlify.toml` | Netlify settings (publish `public/`). |
+| `firestore.rules` | Security rules for the shared change log (published in the Firebase console). |
 
 ## Sign-in
 
-* Email + password through Firebase Authentication (project `dunecrest-forecast-desk`).
-* One account per student and one for the tutor, added by the group admin in
-  Firebase console > Authentication > Users > Add user. Self sign-up is switched off.
+* Users sign in with their **first name** and a password (Firebase Authentication, project `dunecrest-forecast-desk`).
+* Accounts: one per student and one for the tutor, added by the group admin in
+  Firebase console > Authentication > Users > Add user, as `<firstname>@dunecrest-forecast-desk.firebaseapp.com`.
+  Self sign-up is switched off.
+* Firebase requires 6+ character passwords, so the page adds the prefix `dc!` before sending:
+  a typed password `1903` is created in Firebase as `dc!1903`.
+* Users change their own password in the app (user menu > Change password). Forgotten passwords are reset by the admin.
 * No usernames or passwords are stored in this repository or in the page.
-  Users can reset their own password with "Forgot password?".
 * **Limitation:** this is a static site, so the sign-in hides the app in the browser but the page's
   data is still downloadable by someone who reads the source. That is acceptable for fictional
   teaching data; a real system would serve data from a server only after checking the user.
+
+## Change logs
+
+* **App actions** (sign-ins, password changes, locks, data added, tests…) are written to a shared
+  Firestore log (`audit` collection) and shown on the Audit log page. Entries can be added but never
+  edited or deleted (`firestore.rules`). Passwords are never logged.
+* **Code changes** are logged by Git: see this repository's commit history.
 
 ## AI chat
 
@@ -42,4 +53,4 @@ SKU-A to SKU-E results are unchanged by this addition (checked against the previ
 
 ## Change log
 
-* 2026-12-01 — moved to GitHub; Firebase email/password sign-in; SKU-F holdout rows added.
+* 2026-12-01 — moved to GitHub; Firebase sign-in (first name + password); shared change log; SKU-F holdout rows added.
