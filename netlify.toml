@@ -1,5 +1,13 @@
 [build]
   publish = "public"
+  # Puts the OpenRouter key (Netlify environment variable OPENROUTER_KEY) into the published page.
+  # The key is never stored in GitHub; the repository only has the placeholder __OPENROUTER_KEY__.
+  command = "sed -i \"s|__OPENROUTER_KEY__|${OPENROUTER_KEY}|\" public/index.html"
+
+[build.environment]
+  # The key is meant to appear in the published page (the group's $0-limit key), so Netlify's
+  # secret scanner should not stop the build for it.
+  SECRETS_SCAN_OMIT_KEYS = "OPENROUTER_KEY"
 
 [[headers]]
   for = "/*"

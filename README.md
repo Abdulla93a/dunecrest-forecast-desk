@@ -45,7 +45,10 @@ Rules applied: `RULES/PLANNING_RULES_PR-C2.md` (P1–P12) from the issued pack. 
 
 ## AI chat
 
-The AI chat calls OpenRouter (`openrouter/free`) from the browser with a $0-limit key that is visible in the page by the group's choice.
+The AI chat calls OpenRouter (`openrouter/free`) from the browser with the group's $0-limit key. The key is **not** in GitHub:
+it is kept in the Netlify environment variable `OPENROUTER_KEY`, and the build command in `netlify.toml` writes it into
+the published page (the repository only holds the placeholder `__OPENROUTER_KEY__`). To change the key, update the variable
+in Netlify and redeploy.
 
 ## SKU-F
 

@@ -2276,7 +2276,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!helpEl.hidden){hel
   // AI
   let sample=null,hist=[];
   /* Netlify build: free AI via OpenRouter (openrouter/free, $0-limit key) */
-  const OR_KEY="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";
+  const OR_KEY="__OPENROUTER_KEY__"; /* filled in by Netlify at publish time from the OPENROUTER_KEY setting; never stored in GitHub */
   const orSample=async(msgs,opts)=>{let res;
     try{res=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+OR_KEY,"Content-Type":"application/json","HTTP-Referer":location.origin,"X-Title":"Dunecrest Forecast Desk"},
       body:JSON.stringify({model:"openrouter/free",messages:msgs,max_tokens:900,temperature:0.2})});}catch(e){throw {code:"network"};}
