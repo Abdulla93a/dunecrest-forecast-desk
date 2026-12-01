@@ -60,4 +60,5 @@ SKU-A to SKU-E results are unchanged by this addition (checked against the previ
 
 ## Change log
 
+* 2026-12-01 — repository made public so Netlify can auto-publish every push (Netlify Personal plan limit on private repos).
 * 2026-12-01 — moved to GitHub; Firebase sign-in (first name + password); shared change log; SKU-F holdout rows added.
