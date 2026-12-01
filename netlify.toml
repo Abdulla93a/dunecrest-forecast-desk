@@ -7,7 +7,7 @@
 [build.environment]
   # The key is meant to appear in the published page (the group's $0-limit key), so Netlify's
   # secret scanner should not stop the build for it.
-  SECRETS_SCAN_OMIT_KEYS = "OPENROUTER_KEY"
+  SECRETS_SCAN_OMIT_KEYS = "OPENROUTER_KEY,SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES"
 
 [[headers]]
   for = "/*"
