@@ -6,10 +6,10 @@
 //
 // Fill these in from: Firebase console > Project settings > General > Your apps > Web app > Config.
 export const firebaseConfig = {
-  apiKey: "PASTE_FROM_FIREBASE",
-  authDomain: "PASTE_FROM_FIREBASE",      // e.g. your-project.firebaseapp.com
-  projectId: "PASTE_FROM_FIREBASE",
-  appId: "PASTE_FROM_FIREBASE",
+  apiKey: "AIzaSyATeYNeNW-qNKFlptHvXcGpR37mSjkVrcM",
+  authDomain: "dunecrest-forecast-desk.firebaseapp.com",      // e.g. your-project.firebaseapp.com
+  projectId: "dunecrest-forecast-desk",
+  appId: "1:719230145358:web:32eeb51a21db1cc79c441f",
 };
 
 // Only these e-mail domains may use the site (checked here AND again on the server for AI chat).
