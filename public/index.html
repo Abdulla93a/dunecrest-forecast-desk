@@ -808,7 +808,7 @@ html[data-theme="dark"] .cm.ai p.warn b{color:var(--gate)}
       <ul id="plain"></ul>
     </div>
     <div class="kpis" id="kpis"></div>
-    <div class="board-head"><div><div class="tag">Products</div><h2>Five products at a glance</h2></div><div class="legend2"><span><i style="background:var(--muted)"></i>Sales history</span><span><i style="background:var(--accent)"></i>Forecast</span><span><i style="background:var(--violet)"></i>Actual W49–W52</span><span><i style="background:var(--bad)"></i>Week left out</span></div></div>
+    <div class="board-head"><div><div class="tag">Products</div><h2 id="boardTitle">Products at a glance</h2></div><div class="legend2"><span><i style="background:var(--muted)"></i>Sales history</span><span><i style="background:var(--accent)"></i>Forecast</span><span><i style="background:var(--violet)"></i>Actual W49–W52</span><span><i style="background:var(--bad)"></i>Week left out</span></div></div>
     <div class="board" id="board"></div>
     <div class="card">
       <div class="head"><h3>Items to reorder <span class="chip lock" id="toOrderCount"></span></h3><span class="rule">the planner decides</span></div>
@@ -1656,6 +1656,8 @@ function skuStatus(p){
   return {k:"ok",label:"ABOVE ROP",cls:"ok",color:"var(--good)",o};
 }
 function renderDash(){
+  {const n=E.skus.length,w=["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve"][n]||String(n);
+   const bt=document.getElementById("boardTitle");if(bt)bt.textContent=`${w} product${n===1?"":"s"} at a glance`;}
   const per=E.skus.map(s=>E.per[s]);
   const st=per.map(skuStatus);
   const anyRop=st.some(x=>x.k!=="waiting");
